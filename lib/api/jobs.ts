@@ -1,0 +1,57 @@
+const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000"
+
+type ApiJob = {
+  _id: string
+  title: string
+  category: string
+  company: string
+  location: string
+  jobType: string
+  minSalary: number
+  maxSalary: number
+  salaryFrequency: string
+  deadline: string
+}
+
+export const getJobs = async () => {
+  const response = await fetch(`${BASE_URL}/jobs`, {
+    method: "GET",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    cache: "no-store",
+  })
+  const jobs = await response.json()
+  return jobs.map((job: ApiJob) => {
+    const isExpired = new Date(job.deadline) < new Date()
+
+    return {
+      _id: job._id,
+      title: job.title,
+      department: job.category,
+      deptColor: getDepartmentColor(job.category),
+      company: job.company,
+      location: job.location,
+      type: job.jobType,
+      compensation: `${job.minSalary} – ${job.maxSalary} / ${job.salaryFrequency}`,
+      applicants: 0,
+      status: isExpired ? "Expired" : "Active",
+      deadline: job.deadline,
+      deadlineNote: `Deadline: ${job.deadline}`,
+    }
+  })
+}
+
+function getDepartmentColor(category: string) {
+  const colors: Record<string, string> = {
+    engineering: "text-sky-500",
+    design: "text-purple-500",
+    marketing: "text-pink-500",
+    sales: "text-orange-500",
+    finance: "text-green-500",
+    operations: "text-yellow-500",
+    other: "text-gray-500",
+  }
+
+  return colors[category] || "text-gray-500"
+}
