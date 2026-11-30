@@ -18,3 +18,13 @@ export const createJob = async (data: FormData) => {
   })
   return response.json()
 }
+
+export const deleteJob = async (JobId: string) => {
+  const response = await fetch(`${BASE_URL}/jobs/${JobId}`, {
+    method: "DELETE",
+    headers: {
+      "content-type": "application/json",
+    },
+  })
+  return response.json()
+}

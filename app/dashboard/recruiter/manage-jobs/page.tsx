@@ -5,7 +5,6 @@ import {
   MoreVerticalIcon,
   PencilIcon,
   PlusIcon,
-  Trash2Icon,
   UsersIcon,
 } from "lucide-react"
 
@@ -26,10 +25,11 @@ import {
 } from "@/components/ui/table"
 import { cn } from "cn"
 import { getJobs } from "@/lib/api/jobs"
+import DeleteJobDialog from "@/app/components/DeleteJobDialog"
 
 type JobStatus = "Active" | "Expired"
 
-interface Job {
+export interface Job {
   _id: string
   title: string
   department: string
@@ -231,14 +231,7 @@ const ManageJobsPage = async () => {
                       Update
                     </Button>
 
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
-                      aria-label={`Delete ${job.title}`}
-                      className="text-muted-foreground hover:text-destructive"
-                    >
-                      <Trash2Icon className="size-4" />
-                    </Button>
+                    <DeleteJobDialog job={job} />
 
                     <DropdownMenu>
                       <DropdownMenuTrigger
@@ -255,10 +248,6 @@ const ManageJobsPage = async () => {
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
                         <DropdownMenuItem>View details</DropdownMenuItem>
-                        <DropdownMenuItem>Duplicate</DropdownMenuItem>
-                        <DropdownMenuItem variant="destructive">
-                          Close posting
-                        </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </div>

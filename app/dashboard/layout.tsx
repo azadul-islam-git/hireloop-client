@@ -8,6 +8,7 @@ import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar"
 import { useSession } from "@/lib/auth-client"
 import { dashboardPath, dashboardPathRole } from "@/lib/dashboard"
 import { DEFAULT_USER_ROLE } from "@/lib/user-fields"
+import { Toaster } from "@/components/ui/toast"
 
 const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
   const { data: session, isPending, isRefetching } = useSession()
@@ -51,6 +52,7 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
         <SidebarTrigger />
         {children}
       </main>
+      <Toaster />
     </SidebarProvider>
   )
 }
