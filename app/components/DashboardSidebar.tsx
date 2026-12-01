@@ -28,6 +28,7 @@ import {
 } from "@/components/ui/sidebar"
 import { useSession } from "@/lib/auth-client"
 import { UserMenu } from "@/components/user-menu"
+import { Logo } from "@/components/logo"
 import { DEFAULT_USER_ROLE, type UserRole } from "@/lib/user-fields"
 
 type MenuItem = {
@@ -135,7 +136,11 @@ const DashboardSidebar = () => {
 
   return (
     <Sidebar>
-      <SidebarHeader />
+      {/* Logo doubles as the way back to the marketing site — the dashboard
+          hides the marketing navbar. */}
+      <SidebarHeader className="border-b border-border/60">
+        <Logo />
+      </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
           <SidebarGroupLabel>Menu</SidebarGroupLabel>

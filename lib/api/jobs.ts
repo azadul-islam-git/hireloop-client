@@ -16,8 +16,8 @@ type ApiJob = {
   qualifications?: string
 }
 
-export const getJobs = async () => {
-  const response = await fetch(`${BASE_URL}/jobs`, {
+export const getJobs = async (query: string = "") => {
+  const response = await fetch(`${BASE_URL}/jobs?${query}`, {
     method: "GET",
     headers: {
       "Content-Type": "application/json",
