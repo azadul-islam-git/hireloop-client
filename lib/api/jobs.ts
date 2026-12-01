@@ -11,6 +11,9 @@ type ApiJob = {
   maxSalary: number
   salaryFrequency: string
   deadline: string
+  isRemote?: boolean
+  responsibilities?: string
+  qualifications?: string
 }
 
 export const getJobs = async () => {
@@ -38,6 +41,10 @@ export const getJobs = async () => {
       status: isExpired ? "Expired" : "Active",
       deadline: job.deadline,
       deadlineNote: `Deadline: ${job.deadline}`,
+      // Extra detail passed through for the "View details" dialog.
+      isRemote: job.isRemote ?? false,
+      responsibilities: job.responsibilities,
+      qualifications: job.qualifications,
     }
   })
 }

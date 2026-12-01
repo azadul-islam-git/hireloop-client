@@ -2,19 +2,12 @@ import Link from "next/link"
 import {
   ChevronRightIcon,
   MapPinIcon,
-  MoreVerticalIcon,
   PencilIcon,
   PlusIcon,
   UsersIcon,
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
 import {
   Table,
   TableBody,
@@ -26,6 +19,7 @@ import {
 import { cn } from "cn"
 import { getJobs } from "@/lib/api/jobs"
 import DeleteJobDialog from "@/app/components/DeleteJobDialog"
+import JobDetailsDialog from "@/app/components/JobDetailsDialog"
 
 type JobStatus = "Active" | "Expired"
 
@@ -42,6 +36,9 @@ export interface Job {
   status: "Active" | "Expired"
   deadline: string
   deadlineNote: string
+  isRemote: boolean
+  responsibilities?: string
+  qualifications?: string
 }
 
 // Sample listings — replace with backend data later.
@@ -233,23 +230,7 @@ const ManageJobsPage = async () => {
 
                     <DeleteJobDialog job={job} />
 
-                    <DropdownMenu>
-                      <DropdownMenuTrigger
-                        render={
-                          <Button
-                            variant="ghost"
-                            size="icon-sm"
-                            aria-label={`More actions for ${job.title}`}
-                            className="text-muted-foreground"
-                          />
-                        }
-                      >
-                        <MoreVerticalIcon className="size-4" />
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuItem>View details</DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
+                    <JobDetailsDialog job={job} />
                   </div>
                 </TableCell>
               </TableRow>

@@ -25,6 +25,8 @@ import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 import { cn } from "cn"
 import { createJob } from "@/lib/actions/jobs"
+import { toast } from "@/components/ui/toast"
+import { useRouter } from "next/navigation"
 
 const JOB_TYPES = ["Full-time", "Part-time", "Contract", "Internship"]
 
@@ -84,6 +86,7 @@ const fieldInput =
   "h-11 rounded-xl border-border/60 bg-background/40 px-3.5 text-sm shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:border-brand/60 focus-visible:ring-brand/30 dark:bg-input/30"
 
 const AddJobPage = () => {
+  const router = useRouter()
   // Nothing more complex than native FormData — every control below is
   // uncontrolled and submits a hidden input (Base UI Select/Switch do this
   // too), so one `Object.fromEntries()` collects the whole form.
@@ -97,12 +100,24 @@ const AddJobPage = () => {
       minSalary: data.minSalary ? Number(data.minSalary) : null,
       maxSalary: data.maxSalary ? Number(data.maxSalary) : null,
     }
-    console.log("add-job form data:", job)
+    // console.log("add-job form data:", job)
 
     // send the job data to the database
     const formData = new FormData(event.currentTarget)
     const result = await createJob(formData)
-    console.log("created job", result)
+    // console.log("created job", result)
+    if (result.insertedId) {
+      toast.add({
+        title: "Job Created",
+        description: "Your job listing has been created successfully.",
+      })
+      router.push("/dashboard/recruiter/manage-jobs")
+    } else {
+      toast.add({
+        title: "Failed to Create Job",
+        description: "There was an error creating your job listing.",
+      })
+    }
   }
 
   return (
