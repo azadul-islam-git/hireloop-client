@@ -3,16 +3,19 @@
 import { SignInForm } from "@/components/auth/sign-in-form"
 import { authClient, useSession } from "@/lib/auth-client"
 import { syncSessionTo } from "@/lib/session-sync"
-import { useRouter } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 
 export default function SignInPage() {
   const router = useRouter()
   const { refetch } = useSession()
+  const searchParams = useSearchParams()
+  const redirectTo = searchParams.get("redirectTo") ?? "/"
 
   const handleSignIn = async (data: { email: string; password: string }) => {
     const { data: signInData, error } = await authClient.signIn.email({
       email: data.email,
       password: data.password,
+      callbackURL: redirectTo,
       // No `callbackURL` on purpose: with one, better-auth answers
       // `redirect: true` and its client plugin hard-navigates to that URL,
       // which would bypass the role-based redirect below.

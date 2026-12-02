@@ -1,4 +1,3 @@
-import Link from "next/link"
 import { notFound } from "next/navigation"
 import {
   BanknoteIcon,
@@ -10,7 +9,8 @@ import {
   type LucideIcon,
 } from "lucide-react"
 
-import { getJob } from "@/lib/api/jobs"
+import { getJobById } from "@/lib/api/jobs"
+import ApplyNowButton from "@/app/components/ApplyNowButton"
 
 type Params = Promise<{ id: string }>
 
@@ -60,7 +60,7 @@ const requirementItems = (text?: string) =>
  */
 const JobDetailsPage = async ({ params }: { params: Params }) => {
   const { id } = await params
-  const job = await getJob(id)
+  const job = await getJobById(id)
   if (!job) notFound()
 
   const responsibilities = responsibilityItems(job.responsibilities)
@@ -101,12 +101,7 @@ const JobDetailsPage = async ({ params }: { params: Params }) => {
             <BookmarkIcon aria-hidden="true" className="size-4" />
           </button>
           {/* No apply backend yet — gate on auth for now. */}
-          <Link
-            href="/signin"
-            className="inline-flex h-9 items-center justify-center rounded-lg bg-foreground px-4 text-sm font-medium text-background transition-opacity outline-none hover:opacity-90 focus-visible:ring-3 focus-visible:ring-ring/50"
-          >
-            Apply Now
-          </Link>
+          <ApplyNowButton job={job} />
         </div>
       </header>
 

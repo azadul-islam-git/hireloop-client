@@ -70,7 +70,7 @@ export const getJobs = async (query: string = ""): Promise<Job[]> => {
 }
 
 /** Fetch one job by id, or null when it doesn't exist (or the id is malformed). */
-export const getJob = async (id: string): Promise<Job | null> => {
+export const getJobById = async (id: string): Promise<Job | null> => {
   const response = await fetch(`${BASE_URL}/jobs/${encodeURIComponent(id)}`, {
     method: "GET",
     headers: {
