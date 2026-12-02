@@ -1,19 +1,39 @@
 "use client"
 import { Button } from "@/components/ui/button"
+import { applyToJob } from "@/lib/actions/applications"
 import { useSession } from "@/lib/auth-client"
 import { useRouter } from "next/navigation"
 
-const ApplyNowButton = ({ job }: { job: { _id: string } }) => {
+const ApplyNowButton = ({
+  job,
+}: {
+  job: { _id: string; title: string; company: string }
+}) => {
   const { data: session } = useSession()
   const user = session?.user
   const router = useRouter()
 
-  const handleApplyNow = () => {
+  const handleApplyNow = async () => {
     if (!user) {
       router.push(`/signin?redirectTo=/browse-jobs/${job._id}`)
       return
-    } else {
+    } else if (user.role === "seeker") {
       //save application to database
+      const application = {
+        jobId: job._id,
+        userId: user.id,
+        email: user.email,
+        name: user.name,
+        jobTitle: job.title,
+        companyName: job.company,
+      }
+      const result = await applyToJob(application)
+      if (result.insertedId) {
+        console.log("application submitted successfully")
+        router.push("/browse-jobs")
+      }
+    } else {
+      console.log("user is not job seeker")
     }
   }
 
