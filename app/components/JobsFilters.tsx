@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { useRouter, useSearchParams } from "next/navigation"
 
 import { Checkbox } from "@/components/ui/checkbox"
 
@@ -56,29 +57,40 @@ const FilterCheckbox = ({
 )
 
 /**
- * Left-hand filter panel. One job type / one category can be active at a
- * time — picking another replaces the current one, clicking the active box
- * clears it (which also matches the backend's single-value params).
- *
- * Checkboxes only update local state for now — syncing them into the URL
- * (so the server page re-fetches) is intentionally left out and can be
- * added in `onCheckedChange` later.
+ * Left-hand filter panel. The URL is the source of truth: every click
+ * writes its param (`jobType`, `category`, `isRemote`) while preserving the
+ * others, and the server page re-fetches through `searchParams`. One job
+ * type / one category can be active at a time — picking another replaces
+ * the current one, clicking the active box clears its param.
  */
 const JobsFilters = ({ initial }: { initial?: AppliedFilters }) => {
-  const [jobType, setJobType] = React.useState<string | undefined>(
-    initial?.jobType
-  )
-  const [category, setCategory] = React.useState<string | undefined>(
-    initial?.category
-  )
-  const [isRemote, setIsRemote] = React.useState(initial?.isRemote ?? false)
+  const router = useRouter()
+  const searchParams = useSearchParams()
+
+  const setParam = (key: string, value: string | null) => {
+    const params = new URLSearchParams(searchParams.toString())
+    if (value === null) {
+      params.delete(key)
+    } else {
+      params.set(key, value)
+    }
+    const query = params.toString()
+    router.replace(query ? `/browse-jobs?${query}` : "/browse-jobs")
+  }
+
+  const jobType = initial?.jobType
+  const category = initial?.category
+  const isRemote = initial?.isRemote ?? false
 
   const selectOne = (
+    key: "jobType" | "category",
     current: string | undefined,
-    setCurrent: (value: string | undefined) => void,
     value: string,
     checked: boolean
-  ) => setCurrent(checked ? value : current === value ? undefined : current)
+  ) => {
+    const next = checked ? value : current === value ? undefined : current
+    setParam(key, next ?? null)
+  }
   return (
     <aside className="h-fit rounded-xl border border-border/60 bg-card/60 p-5 shadow-sm">
       <h2 className="text-lg font-semibold tracking-tight text-foreground">
@@ -92,7 +104,7 @@ const JobsFilters = ({ initial }: { initial?: AppliedFilters }) => {
               label={value}
               checked={jobType === value}
               onCheckedChange={(checked) =>
-                selectOne(jobType, setJobType, value, checked)
+                selectOne("jobType", jobType, value, checked)
               }
             />
           ))}
@@ -102,7 +114,9 @@ const JobsFilters = ({ initial }: { initial?: AppliedFilters }) => {
           <FilterCheckbox
             label="Remote only"
             checked={isRemote}
-            onCheckedChange={setIsRemote}
+            onCheckedChange={(checked) =>
+              setParam("isRemote", checked ? "true" : null)
+            }
           />
         </FilterGroup>
 
@@ -113,7 +127,7 @@ const JobsFilters = ({ initial }: { initial?: AppliedFilters }) => {
               label={capitalize(value)}
               checked={category === value}
               onCheckedChange={(checked) =>
-                selectOne(category, setCategory, value, checked)
+                selectOne("category", category, value, checked)
               }
             />
           ))}

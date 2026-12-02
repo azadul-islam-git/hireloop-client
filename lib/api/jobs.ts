@@ -34,6 +34,29 @@ export type Job = {
   qualifications?: string
 }
 
+const toJob = (job: ApiJob): Job => {
+  const isExpired = new Date(job.deadline) < new Date()
+
+  return {
+    _id: job._id,
+    title: job.title,
+    department: job.category,
+    deptColor: getDepartmentColor(job.category),
+    company: job.company,
+    location: job.location,
+    type: job.jobType,
+    compensation: `${job.minSalary} – ${job.maxSalary} / ${job.salaryFrequency}`,
+    applicants: 0,
+    status: isExpired ? "Expired" : "Active",
+    deadline: job.deadline,
+    deadlineNote: `Deadline: ${job.deadline}`,
+    // Extra detail passed through for the "View details" dialog.
+    isRemote: job.isRemote ?? false,
+    responsibilities: job.responsibilities,
+    qualifications: job.qualifications,
+  }
+}
+
 export const getJobs = async (query: string = ""): Promise<Job[]> => {
   const response = await fetch(`${BASE_URL}/jobs?${query}`, {
     method: "GET",
@@ -43,28 +66,21 @@ export const getJobs = async (query: string = ""): Promise<Job[]> => {
     cache: "no-store",
   })
   const jobs = await response.json()
-  return jobs.map((job: ApiJob) => {
-    const isExpired = new Date(job.deadline) < new Date()
+  return jobs.map(toJob)
+}
 
-    return {
-      _id: job._id,
-      title: job.title,
-      department: job.category,
-      deptColor: getDepartmentColor(job.category),
-      company: job.company,
-      location: job.location,
-      type: job.jobType,
-      compensation: `${job.minSalary} – ${job.maxSalary} / ${job.salaryFrequency}`,
-      applicants: 0,
-      status: isExpired ? "Expired" : "Active",
-      deadline: job.deadline,
-      deadlineNote: `Deadline: ${job.deadline}`,
-      // Extra detail passed through for the "View details" dialog.
-      isRemote: job.isRemote ?? false,
-      responsibilities: job.responsibilities,
-      qualifications: job.qualifications,
-    }
+/** Fetch one job by id, or null when it doesn't exist (or the id is malformed). */
+export const getJob = async (id: string): Promise<Job | null> => {
+  const response = await fetch(`${BASE_URL}/jobs/${encodeURIComponent(id)}`, {
+    method: "GET",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    cache: "no-store",
   })
+  if (!response.ok) return null
+  const job = await response.json()
+  return toJob(job)
 }
 
 function getDepartmentColor(category: string) {
