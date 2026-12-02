@@ -16,7 +16,25 @@ type ApiJob = {
   qualifications?: string
 }
 
-export const getJobs = async (query: string = "") => {
+export type Job = {
+  _id: string
+  title: string
+  department: string
+  deptColor: string
+  company: string
+  location: string
+  type: string
+  compensation: string
+  applicants: number
+  status: "Active" | "Expired"
+  deadline: string
+  deadlineNote: string
+  isRemote: boolean
+  responsibilities?: string
+  qualifications?: string
+}
+
+export const getJobs = async (query: string = ""): Promise<Job[]> => {
   const response = await fetch(`${BASE_URL}/jobs?${query}`, {
     method: "GET",
     headers: {
