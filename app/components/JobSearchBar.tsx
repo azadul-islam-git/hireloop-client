@@ -3,6 +3,7 @@
 import { SearchIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { useRouter } from "next/navigation"
 
 /**
  * Search row for the browse-jobs page. A plain GET form — submitting
@@ -10,8 +11,16 @@ import { Input } from "@/components/ui/input"
  * through `getJobs()`, no client JS required.
  */
 const JobSearchBar = () => {
+  const router = useRouter()
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    const formData = new FormData(event.currentTarget)
+    const data = Object.fromEntries(formData.entries())
+    console.log(data)
+    const search = data.search
+    const params = new URLSearchParams()
+    params.set("search", search as string)
+    router.push(`/browse-jobs?${params.toString()}`)
   }
 
   return (

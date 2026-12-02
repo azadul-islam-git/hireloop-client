@@ -79,7 +79,6 @@ const JobsFilters = ({ initial }: { initial?: AppliedFilters }) => {
     value: string,
     checked: boolean
   ) => setCurrent(checked ? value : current === value ? undefined : current)
-
   return (
     <aside className="h-fit rounded-xl border border-border/60 bg-card/60 p-5 shadow-sm">
       <h2 className="text-lg font-semibold tracking-tight text-foreground">
